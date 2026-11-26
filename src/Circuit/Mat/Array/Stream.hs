@@ -1,7 +1,7 @@
 {-# LANGUAGE UndecidableInstances #-}
 {-# OPTIONS_GHC -Wno-orphans #-}
 
--- | Harpie arrays as 'Circuit.Stream' instances.
+-- | Harpie arrays as 'Circuit.Channel' instances.
 --
 -- A non-empty array of shape @[n, m₁, …, mₖ]@ is a stream of @n@ rows, each
 -- a token of shape @[m₁, …, mₖ]@.  The stream classes give the abstract
@@ -20,8 +20,8 @@ module Circuit.Mat.Array.Stream
   )
 where
 
-import Circuit.Stream (Cons (..), Snoc (..), These (..), Uncons (..))
-import Circuit.Stream qualified as Stream
+import Circuit.Channel (Cons (..), Snoc (..), These (..), Uncons (..))
+import Circuit.Channel qualified as Stream
 import Data.Vector qualified as V
 import Data.Vector.Unboxed qualified as VU
 import Harpie.Array (Array (..))
