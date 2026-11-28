@@ -1,7 +1,7 @@
 {-# LANGUAGE UndecidableInstances #-}
 {-# OPTIONS_GHC -Wno-orphans #-}
 
--- | Harpie arrays as 'Circuit.Channel' instances.
+-- | Harpie arrays as 'Circuit.Uncons' instances.
 --
 -- A non-empty array of shape @[n, m₁, …, mₖ]@ is a stream of @n@ rows, each
 -- a token of shape @[m₁, …, mₖ]@.  The stream classes give the abstract
@@ -13,15 +13,14 @@
 -- applied to the empty stream.
 module Circuit.Mat.Array.Stream
   ( -- * Re-exported classes
-    Stream.Uncons (..),
-    Stream.Cons (..),
-    Stream.Snoc (..),
-    Stream.These (..),
+    Uncons (..),
+    Cons (..),
+    Snoc (..),
+    These (..),
   )
 where
 
-import Circuit.Channel (Cons (..), Snoc (..), These (..), Uncons (..))
-import Circuit.Channel qualified as Stream
+import Circuit.Uncons (Cons (..), Snoc (..), These (..), Uncons (..))
 import Data.Vector qualified as V
 import Data.Vector.Unboxed qualified as VU
 import Harpie.Array (Array (..))
@@ -40,7 +39,6 @@ instance Uncons (Array a) (Array a) where
     | otherwise =
         let (x, xs) = D.uncons a
          in These x xs
-  nil = D.empty
 
 -- | Prepend a row.  When the tail is the empty stream, construct a
 -- one-row array from the row's shape.

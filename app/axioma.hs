@@ -74,13 +74,13 @@ main = do
         ("C20 [C;I] Yoneda sliding for deterministic base maps (A5)", checkC20),
         ("C21 [C;I] join/separator iso for function arrays (A6)", checkC21),
         ("C22 [C;I] join/separator iso for Mat arrays (A7)", checkC22),
-        ("C23 Circuit.Channel: uncons nil == That nil", checkC23),
-        ("C24 Circuit.Channel: uncons (cons x xs) == These x xs", checkC24),
-        ("C25 Circuit.Channel: cons head tail recovers the array", checkC25),
-        ("C26 Circuit.Channel: unsnoc (snoc xs x) == (xs, x)", checkC26),
-        ("C27 Circuit.Channel: snoc init last recovers the array", checkC27),
-        ("C28 Circuit.Channel: cons to empty stream builds a one-row array", checkC28),
-        ("C29 Circuit.Channel: snoc to empty stream builds a one-row array", checkC29),
+        ("C23 Circuit.Uncons: uncons empty == That empty", checkC23),
+        ("C24 Circuit.Uncons: uncons (cons x xs) == These x xs", checkC24),
+        ("C25 Circuit.Uncons: cons head tail recovers the array", checkC25),
+        ("C26 Circuit.Uncons: unsnoc (snoc xs x) == (xs, x)", checkC26),
+        ("C27 Circuit.Uncons: snoc init last recovers the array", checkC27),
+        ("C28 Circuit.Uncons: cons to empty stream builds a one-row array", checkC28),
+        ("C29 Circuit.Uncons: snoc to empty stream builds a one-row array", checkC29),
         ("C30 transpose on [2,3,4] is reorder by the reversed axis list", checkC30),
         ("C31 transpose is an involution", checkC31),
         ("C32 coexpand is expand followed by the block-swap permutation", checkC32),
@@ -390,11 +390,11 @@ checkC22 =
 -- | Short alias for the stream boundary type used in the oracles.
 type ArrayThese a = These (A.Array a) (A.Array a)
 
--- | C23 ⟜ Circuit.Channel: uncons nil == That nil.
+-- | C23 ⟜ Circuit.Uncons: uncons empty == That empty.
 checkC23 :: Bool
 checkC23 = (uncons (A.empty :: A.Array Int) :: ArrayThese Int) == That A.empty
 
--- | C24 ⟜ Circuit.Channel: uncons (cons x xs) == These x xs.
+-- | C24 ⟜ Circuit.Uncons: uncons (cons x xs) == These x xs.
 checkC24 :: Bool
 checkC24 =
   let row :: A.Array Int
@@ -403,7 +403,7 @@ checkC24 =
       rows = A.array [2, 3] [1 .. 6]
    in (uncons (cons row rows) :: ArrayThese Int) == These row rows
 
--- | C25 ⟜ Circuit.Channel: cons head tail recovers the array.
+-- | C25 ⟜ Circuit.Uncons: cons head tail recovers the array.
 checkC25 :: Bool
 checkC25 =
   let rows :: A.Array Int
@@ -412,7 +412,7 @@ checkC25 =
         These row rest -> cons row rest == rows
         _ -> False
 
--- | C26 ⟜ Circuit.Channel: unsnoc (snoc xs x) == (xs, x).
+-- | C26 ⟜ Circuit.Uncons: unsnoc (snoc xs x) == (xs, x).
 checkC26 :: Bool
 checkC26 =
   let rows :: A.Array Int
@@ -421,7 +421,7 @@ checkC26 =
       row = A.array [3] [7, 8, 9]
    in A.unsnoc (snoc rows row :: A.Array Int) == (rows, row)
 
--- | C27 ⟜ Circuit.Channel: snoc init last recovers the array.
+-- | C27 ⟜ Circuit.Uncons: snoc init last recovers the array.
 checkC27 :: Bool
 checkC27 =
   let rows :: A.Array Int
@@ -429,14 +429,14 @@ checkC27 =
    in case A.unsnoc rows of
         (init_, lastRow) -> (snoc init_ lastRow :: A.Array Int) == rows
 
--- | C28 ⟜ Circuit.Channel: cons to empty stream builds a one-row array.
+-- | C28 ⟜ Circuit.Uncons: cons to empty stream builds a one-row array.
 checkC28 :: Bool
 checkC28 =
   let row :: A.Array Int
       row = A.array [2, 3] [1 .. 6]
    in (uncons (cons row (A.empty :: A.Array Int)) :: ArrayThese Int) == This row
 
--- | C29 ⟜ Circuit.Channel: snoc to empty stream builds a one-row array.
+-- | C29 ⟜ Circuit.Uncons: snoc to empty stream builds a one-row array.
 --
 -- The empty init returned by 'unsnoc' carries the row shape, so we only check
 -- that it is null and that the last row is recovered.
