@@ -14,7 +14,7 @@ module Circuit.Mat.Prob
 where
 
 import Circuit.Mat (Finite (..), Mat (..), runMat)
-import Circuit.Prob (Prob (..))
+import Circuit.Prob (PureProb, pureToProb, runPureProb)
 import Data.Bool (bool)
 import NumHask.Algebra.Additive (Additive (..), sum, zero)
 import NumHask.Algebra.Multiplicative (Multiplicative (..), one)
@@ -22,17 +22,17 @@ import Prelude hiding (id, sum, (*), (+), (.))
 
 -- | Embed a semiring matrix into the @Prob@ continuation carrier.
 --
--- The resulting @Prob (->) r i j@ is the expectation transformer:
+-- The resulting @PureProb r i j@ is the expectation transformer:
 --
 -- @
---   runProb (matToProb m) k (x, i) = Σⱼ m(i,j) · k(x,j)
+--   runPureProb (matToProb m) k (x, i) = Σⱼ m(i,j) · k(x,j)
 -- @
 matToProb ::
   forall r i j.
   (Additive r, Multiplicative r, Eq j, Finite i, Finite j) =>
   Mat r i j ->
-  Prob (->) r i j
-matToProb m = Prob $ \k (x, i) -> sum [runMat m i j * k (x, j) | j <- universe]
+  PureProb r i j
+matToProb m = pureToProb $ \k (x, i) -> sum [runMat m i j * k (x, j) | j <- universe]
 
 -- | Run a @Prob@ carrier at a single input/output pair.
 --
@@ -42,9 +42,9 @@ matToProb m = Prob $ \k (x, i) -> sum [runMat m i j * k (x, j) | j <- universe]
 runProbAt ::
   forall r i j.
   (Additive r, Multiplicative r, Eq j) =>
-  Prob (->) r i j ->
+  PureProb r i j ->
   i ->
   j ->
   r
-runProbAt (Prob f) i j =
-  f (\(_, j') -> bool zero one (j' == j)) ((), i)
+runProbAt p i j =
+  runPureProb p (\(_, j') -> bool zero one (j' == j)) ((), i)

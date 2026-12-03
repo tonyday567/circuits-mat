@@ -335,7 +335,7 @@ instance (Additive s, Multiplicative s) => Symmetric Either (Mat s) where
 -- matrix entries @(a, b)@.  'curry'/'uncurry' reshape; 'eval' contracts
 -- the repeated index (transpose + product).
 --
--- These are named constrained combinators rather than 'Lolli' class methods
+-- These are named constrained combinators rather than 'Hom' class methods
 -- because the unconstrained tower no longer carries object evidence.
 evalMat ::
   (Additive s, Multiplicative s, Eq a, Eq b, Finite a, Finite b) =>
