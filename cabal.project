@@ -1,4 +1,5 @@
 packages:
   circuits-mat.cabal
+  ../harpie/harpie.cabal
 
 write-ghc-environment-files: always

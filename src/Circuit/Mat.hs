@@ -162,7 +162,7 @@ module Circuit.Mat
     Conjugate (..),
     conjugateMat,
 
-    -- * Dense field calculus (re-exported from Circuit.Mat.Field)
+    -- * Dense field calculus (re-exported from Harpie.Fixed.Field)
     MatrixM,
     cholM,
     invtriM,
