@@ -5,12 +5,12 @@
 {-# LANGUAGE TypeApplications #-}
 {-# LANGUAGE TypeOperators #-}
 
--- | Harpie-backed finite indices for @Circuit.Mat@.
+-- | NumHask.Array-backed finite indices for @Circuit.Mat@.
 --
--- Harpie shapes are rectangular products of type-level naturals; there is no
+-- NumHask.Array shapes are rectangular products of type-level naturals; there is no
 -- native shape constructor for coproducts.  This module provides the minimal
--- bridge: a @KnownNat@-indexed wrapper @F n@ around @Harpie.Shape.Fin n@, with
--- a 'Circuit.Mat.Finite' instance, so that matrices can use harpie-style
+-- bridge: a @KnownNat@-indexed wrapper @F n@ around @NumHask.Array.Shape.Fin n@, with
+-- a 'Circuit.Mat.Finite' instance, so that matrices can use numhask-array-style
 -- type-level sizes while reusing the existing 'Mat' machinery.
 --
 -- The central isomorphism is the standard disjoint-union-as-initial-segment:
@@ -20,10 +20,10 @@
 -- @
 --
 -- realised by 'eitherToF' and 'fToEither'.  This lets the biproduct 'parH'
--- embed block-diagonally into a single rectangular harpie dimension, and lets
+-- embed block-diagonally into a single rectangular numhask-array dimension, and lets
 -- 'traceF' reuse 'traceMat' on a feedback channel whose size is known at the
 -- type level.
-module Circuit.Mat.Harpie
+module Circuit.Mat.NumHask.Array
   ( -- * KnownNat wrapper
     F (..),
     finF,
@@ -45,10 +45,10 @@ where
 
 import Circuit.Mat (Finite (..), Mat (..), runMat, traceMat)
 import GHC.TypeNats (KnownNat, Nat, type (+))
-import Harpie.Shape (Fin (..), fin, safeFin, valueOf)
 import NumHask.Algebra.Additive (Additive (..))
 import NumHask.Algebra.Multiplicative (Multiplicative (..))
 import NumHask.Algebra.Ring (StarSemiring (..))
+import NumHask.Array.Shape (Fin (..), fin, safeFin, valueOf)
 import Prelude hiding (id, sum, (*), (+))
 
 -- $setup
@@ -58,15 +58,15 @@ import Prelude hiding (id, sum, (*), (+))
 -- >>> :m -Prelude
 -- >>> :set -XRebindableSyntax
 -- >>> import NumHask.Prelude
--- >>> import Harpie.Shape (Fin (..))
+-- >>> import NumHask.Array.Shape (Fin (..))
 -- >>> import Circuit.Mat
--- >>> import Circuit.Mat.Harpie
+-- >>> import Circuit.Mat.NumHask.Array
 
 -- | A 'KnownNat'-backed finite index type.
 --
 -- @F n@ is exactly @Fin n@, but carries a 'Circuit.Mat.Finite' instance
 -- derived from the type-level natural.  This is the smallest wrapper that lets
--- 'Mat' treat harpie-style indices as enumerable objects.
+-- 'Mat' treat numhask-array-style indices as enumerable objects.
 newtype F (n :: Nat) = F {unF :: Fin n}
   deriving stock (Eq, Ord)
   deriving newtype (Show)
@@ -141,10 +141,10 @@ runMatF ::
   s
 runMatF m i j = runMat m (F i) (F j)
 
--- | Block-diagonal biproduct for harpie-backed indices.
+-- | Block-diagonal biproduct for numhask-array-backed indices.
 --
 -- The result lives on a single rectangular dimension @F (i + k) × F (j + l)@,
--- matching what a harpie @Array @[i + k, j + l] s@ expects.
+-- matching what a numhask-array @Array @[i + k, j + l] s@ expects.
 --
 -- >>> let m = matF @2 @2 (\i j -> if i == j then (1 :: Int) else 0)
 -- >>> let n = matF @1 @1 (\_ _ -> (7 :: Int))

@@ -5,7 +5,7 @@
 -- | Square matrices as a NumHask carrier.
 --
 -- This module adds the missing NumHask ring/field instances for square
--- @Harpie.Fixed.Array@s, turning @Array '[n,n] a@ into a lawful
+-- @NumHask.Array.Fixed.Array@s, turning @Array '[n,n] a@ into a lawful
 -- 'Multiplicative' carrier.  No new wrapper type is introduced: 'Square' is
 -- just a type synonym.
 module Circuit.Mat.Square
@@ -19,11 +19,11 @@ import Data.List (maximumBy)
 import Data.Ord (comparing)
 import Data.Proxy (Proxy (..))
 import GHC.TypeNats (KnownNat, Nat, natVal)
-import Harpie.Fixed (Array)
-import Harpie.Fixed qualified as F
 import NumHask.Algebra.Additive (Additive (..), Subtractive (..))
 import NumHask.Algebra.Metric (Absolute, abs)
 import NumHask.Algebra.Multiplicative (Divisive (..), Multiplicative (..))
+import NumHask.Array.Fixed (Array)
+import NumHask.Array.Fixed qualified as F
 import NumHask.Data.Integral (FromInteger (..))
 import NumHask.Data.Rational (FromRational (..))
 import Prelude hiding (abs, fromInteger, fromRational, (*), (+), (-), (/))

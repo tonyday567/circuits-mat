@@ -5,7 +5,7 @@
 {-# LANGUAGE TypeOperators #-}
 {-# LANGUAGE UndecidableInstances #-}
 
--- | Affine indexing morphisms between harpie-style shapes.
+-- | Affine indexing morphisms between numhask-array-style shapes.
 --
 -- An @Affine p q@ is an affine map @q = Λ·p + v@ where @Λ@ is a
 -- @len q × len p@ matrix of natural numbers and @v@ is a @len q@ offset
@@ -13,7 +13,7 @@
 --
 -- These are the change-of-basis joints that let @Mat@ constructions flow
 -- between carriers: flatten, shapen, axis swap, and arbitrary permutations
--- are all affine maps, and harpie consumes them as stride/index maps.
+-- are all affine maps, and numhask-array consumes them as stride/index maps.
 module Circuit.Mat.Affine
   ( -- * Type
     Affine (..),
@@ -31,9 +31,9 @@ module Circuit.Mat.Affine
     swapAxesAffine,
     permuteAxes,
 
-    -- * Harpie seam
+    -- * NumHask.Array seam
     toIndexMap,
-    toHarpieBackpermute,
+    toNumHaskArrayBackpermute,
   )
 where
 
@@ -41,8 +41,8 @@ import Data.Bool (bool)
 import Data.List (lookup, sort)
 import GHC.TypeNats (KnownNat, Nat)
 import GHC.TypeNats qualified as TN
-import Harpie.Fixed qualified as F
-import Harpie.Shape (Fins (..), KnownNats, valuesOf)
+import NumHask.Array.Fixed qualified as F
+import NumHask.Array.Shape (Fins (..), KnownNats, valuesOf)
 import Prelude
 
 -- $setup
@@ -167,31 +167,31 @@ permuteAxes perm
         && sq == map (sp !!) perm
     lam = [[bool 0 1 (perm !! i == j) | j <- [0 .. n - 1]] | i <- [0 .. m - 1]]
 
--- | Apply the affine map to harpie 'Fins'.
+-- | Apply the affine map to numhask-array 'Fins'.
 toIndexMap :: Affine p q -> Fins p -> Fins q
 toIndexMap a (UnsafeFins x) = UnsafeFins (applyAffine a x)
 
--- | Build a harpie 'F.backpermute' from an affine map.
+-- | Build a numhask-array 'F.backpermute' from an affine map.
 --
--- This is the code generator: an affine reindexing becomes a harpie
+-- This is the code generator: an affine reindexing becomes a numhask-array
 -- backpermute with an index-map derived from the affine inverse.  The map is
--- precomputed, so the result fuses with surrounding harpie operations.
+-- precomputed, so the result fuses with surrounding numhask-array operations.
 --
 -- Precondition: the affine map must be a bijection between the index sets
 -- (true for flatten, permutation, and axis-swap).  If it is not, the lookup
 -- will fail at runtime.
-toHarpieBackpermute ::
+toNumHaskArrayBackpermute ::
   forall p q s.
   (KnownNats p, KnownNats q) =>
   Affine p q ->
   F.Array p s ->
   F.Array q s
-toHarpieBackpermute a arr = F.backpermute inverseFins arr
+toNumHaskArrayBackpermute a arr = F.backpermute inverseFins arr
   where
     inverseFins (UnsafeFins q) =
       case lookup q inverseMap of
         Just p -> UnsafeFins p
-        Nothing -> error "toHarpieBackpermute: affine map is not a bijection on indices"
+        Nothing -> error "toNumHaskArrayBackpermute: affine map is not a bijection on indices"
     inverseMap =
       [ (applyAffine a ps, ps)
       | ps <- shapeIndices (valuesOf @p)

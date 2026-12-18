@@ -1,15 +1,15 @@
 {-# LANGUAGE UndecidableInstances #-}
 {-# OPTIONS_GHC -Wno-orphans #-}
 
--- | Harpie arrays as 'Circuit.Uncons' instances.
+-- | NumHask.Array arrays as 'Circuit.Uncons' instances.
 --
 -- A non-empty array of shape @[n, m₁, …, mₖ]@ is a stream of @n@ rows, each
 -- a token of shape @[m₁, …, mₖ]@.  The stream classes give the abstract
--- boundary-aware interface; the underlying operations are harpie's
--- 'Harpie.Array.cons', 'uncons', 'snoc', and 'unsnoc'.
+-- boundary-aware interface; the underlying operations are numhask-array's
+-- 'NumHask.Array.cons', 'uncons', 'snoc', and 'unsnoc'.
 --
--- The empty stream is 'Harpie.Array.empty'.  Because the shape of rows is
--- value-level in harpie, 'cons' and 'snoc' construct a one-row array when
+-- The empty stream is 'NumHask.Array.empty'.  Because the shape of rows is
+-- value-level in numhask-array, 'cons' and 'snoc' construct a one-row array when
 -- applied to the empty stream.
 module Circuit.Mat.Array.Stream
   ( -- * Re-exported classes
@@ -23,8 +23,8 @@ where
 import Circuit.Uncons (Cons (..), Snoc (..), These (..), Uncons (..))
 import Data.Vector qualified as V
 import Data.Vector.Unboxed qualified as VU
-import Harpie.Array (Array (..))
-import Harpie.Array qualified as D
+import NumHask.Array (Array (..))
+import NumHask.Array qualified as D
 import Prelude hiding (id, (.))
 
 -- | An array is a stream of its rows.

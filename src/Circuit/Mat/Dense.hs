@@ -2,7 +2,7 @@
 {-# LANGUAGE RebindableSyntax #-}
 {-# OPTIONS_GHC -Wno-incomplete-uni-patterns #-}
 
--- | Value-sized dense matrices backed by 'Harpie.Array'.
+-- | Value-sized dense matrices backed by 'NumHask.Array'.
 --
 -- This module provides the canonical dense-matrix carrier for numhask-based
 -- computation: Kleene star (reflexive-transitive closure), matrix
@@ -11,7 +11,7 @@
 -- runtime (e.g. 'Circuit.Mat.Finite' enumeration or plain list channels) as
 -- well as typed settings.
 --
--- Moved from @harpie-numhask@ as part of the matrix-calculus extraction into
+-- Moved from @numhask-array-numhask@ as part of the matrix-calculus extraction into
 -- @circuits-mat@.
 module Circuit.Mat.Dense
   ( Matrix (..),
@@ -32,16 +32,16 @@ import Data.Bool (bool)
 import Data.Foldable hiding (sum)
 import Data.List (foldl')
 import Data.Vector.Unboxed qualified as VU
-import Harpie.Array as A
 import NumHask.Algebra.Additive (Additive (..), Subtractive (..), sum)
 import NumHask.Algebra.Field (ExpField (..))
 import NumHask.Algebra.Metric (Absolute, abs)
 import NumHask.Algebra.Multiplicative (Divisive (..), Multiplicative (..))
 import NumHask.Algebra.Ring (StarSemiring (..))
+import NumHask.Array as A
 import Prelude hiding (drop, foldl', length, negate, repeat, sqrt, sum, take, zipWith, (*), (+), (-), (/))
 import Prelude qualified as P
 
--- | Square matrix stored as a rank-2 'Harpie.Array' in row-major order.
+-- | Square matrix stored as a rank-2 'NumHask.Array' in row-major order.
 newtype Matrix a = Matrix {unMatrix :: A.Array a}
   deriving (Eq, Show)
 
@@ -155,7 +155,7 @@ starMatrix (Matrix a) =
 --
 -- Returns @(q, r)@ with @q@ orthogonal and @r@ upper triangular such that
 -- @a = q r@.  The algorithm is the standard column-by-column Householder
--- reduction on value-sized 'Harpie.Array' matrices.
+-- reduction on value-sized 'NumHask.Array' matrices.
 qrM ::
   ( ExpField a,
     Ord a

@@ -1,5 +1,5 @@
 packages:
   circuits-mat.cabal
-  ../harpie/harpie.cabal
+  ../numhask-array/numhask-array.cabal
 
 write-ghc-environment-files: always

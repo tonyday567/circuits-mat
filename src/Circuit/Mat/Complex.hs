@@ -14,10 +14,10 @@ module Circuit.Mat.Complex
 where
 
 import Circuit.Mat (Finite, Mat (..), runMat)
-import Circuit.Mat.Harpie (F (..), fromF)
-import Harpie.Shape (fromFin)
+import Circuit.Mat.NumHask.Array (F (..), fromF)
 import NumHask.Algebra.Additive (Additive (..), Subtractive (..))
 import NumHask.Algebra.Multiplicative (Multiplicative (..))
+import NumHask.Array.Shape (fromFin)
 import Prelude hiding (id, negate, sum, (*), (+), (-))
 
 -- | Structure-constant tensor for @ℂ = R[x]/(x² + 1)@.

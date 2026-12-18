@@ -29,7 +29,7 @@
 -- * @arr = (->)@: arrays are functions from indices to values.
 -- * @arr = Mat r@: arrays are functional matrices between finite index sets.
 --
--- The module also provides a conceptual renaming: @backpermute@ in harpie
+-- The module also provides a conceptual renaming: @backpermute@ in numhask-array
 -- is 'reindex' in @[C; I]@.
 module Circuit.Mat.Array
   ( -- * Indexing category
@@ -58,16 +58,16 @@ import Circuit.Mat (Finite (..), Mat (..), runMat)
 import Data.Bool (bool)
 import Data.Kind (Constraint, Type)
 import GHC.TypeNats (Nat)
-import Harpie.Shape (Fins (..), KnownNats (..), valuesOf)
 import NumHask.Algebra.Additive (Additive (..))
 import NumHask.Algebra.Multiplicative (Multiplicative (..))
+import NumHask.Array.Shape (Fins (..), KnownNats (..), valuesOf)
 import Prelude hiding (id, (.))
 
 -- $setup
 --
 -- >>> :set -XDataKinds
 -- >>> :set -XTypeApplications
--- >>> import Harpie.Shape
+-- >>> import NumHask.Array.Shape
 -- >>> import Circuit.Mat.Array
 
 -- | A morphism in the indexing category @I@: a map between shape indices.
@@ -122,7 +122,7 @@ instance Tabular (Mat r) where
 
 -- | Reindexing morphism @[X; η]@.
 --
--- Precompose with an indexing morphism.  This is exactly harpie's
+-- Precompose with an indexing morphism.  This is exactly numhask-array's
 -- @backpermute@, renamed to match the paper.
 reindex ::
   (LiftFun arr) =>

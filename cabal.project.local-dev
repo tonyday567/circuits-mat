@@ -1,7 +1,7 @@
 packages:
   circuits-mat.cabal
   ../circuits/circuits.cabal
-  ../harpie/harpie.cabal
+  ../numhask-array/numhask-array.cabal
   ../numhask/numhask.cabal
 
 write-ghc-environment-files: always

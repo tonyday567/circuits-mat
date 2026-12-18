@@ -119,13 +119,13 @@
 -- channel of 'trace' carries 'Finite' evidence. 'traceMat' is therefore a
 -- lawful 'Trace' 'Either' instance (Schur-complement / star-closure).
 --
--- = Relation to harpie
+-- = Relation to numhask-array
 --
--- harpie provides statically-shaped arrays (@Harpie.Fixed.Array@) with
+-- numhask-array provides statically-shaped arrays (@NumHask.Array.Fixed.Array@) with
 -- type-level dimensions.  Where 'Finite' enumerates a type's inhabitants at
--- runtime, a harpie @Array @[n] s@ knows its shape at compile time via
--- @KnownNat n@.  A matrix @i -> j@ could be a harpie array of shape @[i, j]@
--- with indices drawn from @Fin n@ (harpie's type-level finite set).  The
+-- runtime, a numhask-array @Array @[n] s@ knows its shape at compile time via
+-- @KnownNat n@.  A matrix @i -> j@ could be a numhask-array array of shape @[i, j]@
+-- with indices drawn from @Fin n@ (numhask-array's type-level finite set).  The
 -- trace formula would still be the Schur-complement; the difference is that
 -- the index set is a 'Nat' rather than a type-class dictionary.
 --
@@ -162,7 +162,7 @@ module Circuit.Mat
     Conjugate (..),
     conjugateMat,
 
-    -- * Dense field calculus (re-exported from Harpie.Fixed.Field)
+    -- * Dense field calculus (re-exported from NumHask.Array.Fixed.Field)
     MatrixM,
     cholM,
     invtriM,

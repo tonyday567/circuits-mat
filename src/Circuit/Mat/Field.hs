@@ -1,7 +1,7 @@
--- | Dense field calculus, re-exported from Harpie for compatibility.
+-- | Dense field calculus, re-exported from NumHask.Array for compatibility.
 module Circuit.Mat.Field
-  ( module Harpie.Fixed.Field,
+  ( module NumHask.Array.Fixed.Field,
   )
 where
 
-import Harpie.Fixed.Field
+import NumHask.Array.Fixed.Field

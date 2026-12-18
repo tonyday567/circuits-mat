@@ -19,21 +19,21 @@ The Kleene star `starM` is O(|V|³) scalar operations.
 For |V| >= 32, enumeration is < 0.1% of total cost.
 The `Finite` dictionary is not a performance bottleneck.
 
-## 2. Harpie as index type replacement
+## 2. NumHask.Array as index type replacement
 
-### What harpie provides
+### What numhask-array provides
 
-- `Harpie.Shape.Fin (n :: Nat)`: a newtype around `Int` representing `{0, …, n-1}`.
-- `Harpie.Shape.fin :: KnownNat n => Int -> Fin n` constructs a `Fin` (errors out of bounds).
-- `Harpie.Shape.valueOf :: KnownNat n => Int` reflects the type-level bound to the value level.
-- `Harpie.Shape.KnownNats (ns :: [Nat])` witnesses lists of naturals.
-- `Harpie.Fixed.Array (ns :: [Nat]) a` is a dense, statically-shaped array.
+- `NumHask.Array.Shape.Fin (n :: Nat)`: a newtype around `Int` representing `{0, …, n-1}`.
+- `NumHask.Array.Shape.fin :: KnownNat n => Int -> Fin n` constructs a `Fin` (errors out of bounds).
+- `NumHask.Array.Shape.valueOf :: KnownNat n => Int` reflects the type-level bound to the value level.
+- `NumHask.Array.Shape.KnownNats (ns :: [Nat])` witnesses lists of naturals.
+- `NumHask.Array.Fixed.Array (ns :: [Nat]) a` is a dense, statically-shaped array.
 
 A matrix `i -> j` over `s` can be stored as `Array @[i, j] s`.
 
-### Why `Either (Fin i) (Fin j)` is not a harpie shape
+### Why `Either (Fin i) (Fin j)` is not a numhask-array shape
 
-harpie shapes are rectangular products of dimensions. The biproduct in `Mat` is a sum (`Either`), with `i + j` inhabitants. There is no shape constructor for sums, so we need an explicit isomorphism.
+numhask-array shapes are rectangular products of dimensions. The biproduct in `Mat` is a sum (`Either`), with `i + j` inhabitants. There is no shape constructor for sums, so we need an explicit isomorphism.
 
 ### The `Either (Fin i) (Fin j) ≅ Fin (i + j)` isomorphism
 
@@ -44,7 +44,7 @@ harpie shapes are rectangular products of dimensions. The biproduct in `Mat` is 
 {-# LANGUAGE TypeOperators #-}
 
 import GHC.TypeNats
-import Harpie.Shape (Fin (..), KnownNat, valueOf)
+import NumHask.Array.Shape (Fin (..), KnownNat, valueOf)
 
 eitherToFin :: forall i j. (KnownNat i, KnownNat j) => Either (Fin i) (Fin j) -> Fin (i + j)
 eitherToFin (Left (UnsafeFin a))  = UnsafeFin a
@@ -56,9 +56,9 @@ finToEither (UnsafeFin x)
   | otherwise      = Right (UnsafeFin (x - valueOf @i))
 ```
 
-`Harpie.Shape` exports `UnsafeFin`; the bounds are satisfied by construction because `0 ≤ a < i` and `0 ≤ b < j`. `valueOf @i` is the split point. `GHC.TypeNats.+` gives the type-level sum.
+`NumHask.Array.Shape` exports `UnsafeFin`; the bounds are satisfied by construction because `0 ≤ a < i` and `0 ≤ b < j`. `valueOf @i` is the split point. `GHC.TypeNats.+` gives the type-level sum.
 
-### What `par` looks like with harpie-backed indices
+### What `par` looks like with numhask-array-backed indices
 
 If matrices are indexed by `Fin n`, the biproduct `par` becomes block-diagonal embedding into shape `[i + k, j + l]`:
 
@@ -75,14 +75,14 @@ parH m n = Mat $ \r c ->
     _                    -> zero
 ```
 
-This is the same semantics as the current `Par` constructor, but the result lives on a single rectangular `Fin (i + k) × Fin (j + l)` index set — exactly what a harpie `Array @[i + k, j + l] s` expects.
+This is the same semantics as the current `Par` constructor, but the result lives on a single rectangular `Fin (i + k) × Fin (j + l)` index set — exactly what a numhask-array `Array @[i + k, j + l] s` expects.
 
 ### Tradeoffs
 
 - **Pros**: index sizes are type-level naturals; dense arrays are first-class; no `Enum`/`Bounded` boilerplate.
-- **Cons**: every `par` and every trace boundary must reindex through the iso; the iso is cheap (`O(1)` integer compare/add) but not zero; sums are not native harpie shapes.
+- **Cons**: every `par` and every trace boundary must reindex through the iso; the iso is cheap (`O(1)` integer compare/add) but not zero; sums are not native numhask-array shapes.
 
-For current `circuits-mat` scale, `Finite` types are simpler. Harpie pays off when we want dense matrix kernels or compile-time shape guarantees.
+For current `circuits-mat` scale, `Finite` types are simpler. NumHask.Array pays off when we want dense matrix kernels or compile-time shape guarantees.
 
 ## 3. Path to a `Traced` instance
 
@@ -105,7 +105,7 @@ The class gives us no `Finite a` evidence, so a direct `Traced Either (Mat s)` i
 
 ### Option A: `KnownNat` wrapper type
 
-The wrapper bridges harpie’s `Fin` to `circuits-mat`’s `Finite`:
+The wrapper bridges numhask-array’s `Fin` to `circuits-mat`’s `Finite`:
 
 ```haskell
 {-# LANGUAGE DataKinds #-}
@@ -113,7 +113,7 @@ The wrapper bridges harpie’s `Fin` to `circuits-mat`’s `Finite`:
 {-# LANGUAGE TypeApplications #-}
 
 import GHC.TypeNats
-import Harpie.Shape (Fin (..), fin, valueOf)
+import NumHask.Array.Shape (Fin (..), fin, valueOf)
 
 newtype F (n :: Nat) = F { unF :: Fin n }
   deriving (Eq, Ord, Show)
@@ -178,7 +178,7 @@ This is the cleanest end state but it changes `circuits` core and may break othe
 ### Recommendation
 
 - **Short term**: keep `traceMat` explicit (current approach). It is total and usable today.
-- **Medium term**: land the `F n` wrapper and its `Finite` instance. This lets `traceMat` work with harpie-style index sets without touching `circuits` core.
+- **Medium term**: land the `F n` wrapper and its `Finite` instance. This lets `traceMat` work with numhask-array-style index sets without touching `circuits` core.
 - **Long term**: evaluate Option C if multiple categories need finite feedback channels; otherwise keep `traceMat` explicit and avoid a parallel `MatF` category.
 
 ## 4. Verified trace laws (docspec)

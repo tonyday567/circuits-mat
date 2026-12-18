@@ -4,9 +4,9 @@
 {-# LANGUAGE ScopedTypeVariables #-}
 {-# LANGUAGE TypeApplications #-}
 
--- | Exact deterministic oracles for the circuits-mat ⟜ harpie boundary.
+-- | Exact deterministic oracles for the circuits-mat ⟜ numhask-array boundary.
 --
--- Slice 1 of the harpie circuit-theory backport: the dot product as an
+-- Slice 1 of the numhask-array circuit-theory backport: the dot product as an
 -- expansion/contraction cycle, checked three ways on the same data.
 --
 -- Slice 2 adds the scheduling/permutation story:
@@ -17,32 +17,32 @@
 -- ⟜ @traceMat@ distinguishes a dead feedback loop from a live one
 -- ⟜ @telecasts@ is aligned broadcasting as a batch schedule
 --
--- See coffee/loom/harpie-circuit-census.md.
+-- See coffee/loom/numhask-array-circuit-census.md.
 module Main (main) where
 
 import Circuit.Mat (Conjugate (..), Dual (..), Finite (..), Mat (..), conjugateMat, curryMat, dot, dualMat, evalMat, runMat, traceMat, transposeMat, uncurryMat)
-import Circuit.Mat.Affine (affine, applyAffine, composeAffine, flattenAffine, identityAffine, swapAxesAffine, toHarpieBackpermute)
+import Circuit.Mat.Affine (affine, applyAffine, composeAffine, flattenAffine, identityAffine, swapAxesAffine, toNumHaskArrayBackpermute)
 import Circuit.Mat.Array
 import Circuit.Mat.Array.Stream (Cons (..), Snoc (..), These (..), Uncons (..))
 import Circuit.Mat.Complex (complexSMul)
 import Circuit.Mat.Dense (Matrix (..), forwardSubstStream, matTimes, qrM)
 import Circuit.Mat.Field (MatField (..), cholM, householderStep, inverseM, invtriM, luM, luRank1M)
-import Circuit.Mat.Harpie (F (..), finF, matF)
+import Circuit.Mat.NumHask.Array (F (..), finF, matF)
 import Circuit.Mat.Prob (matToProb, runProbAt)
 import Circuit.Shared (Pick (..), Schedule (..), Shared (..))
 import Circuit.Tensor (Bias (..))
 import Data.Bool (bool)
 import Data.Maybe (fromJust)
 import Data.These (These (..))
-import Harpie.Array qualified as A
-import Harpie.Fixed qualified as F
-import Harpie.Shape (Fin (..), Fins (..), KnownNats (..), SNat, SNats, indexWindowsL, pattern SNat, pattern SNats)
 import NumHask.Algebra.Additive (Additive (..), Subtractive, sum)
 import NumHask.Algebra.Field (ExpField (..))
 import NumHask.Algebra.Lattice (Lattice)
 import NumHask.Algebra.Metric (Absolute, Epsilon, aboutEqual, abs)
 import NumHask.Algebra.Multiplicative (Divisive (..), Multiplicative (..))
 import NumHask.Algebra.Ring (StarSemiring (..))
+import NumHask.Array qualified as A
+import NumHask.Array.Fixed qualified as F
+import NumHask.Array.Shape (Fin (..), Fins (..), KnownNats (..), SNat, SNats, indexWindowsL, pattern SNat, pattern SNats)
 import NumHask.Data.Complex (Complex, (+:))
 import System.Exit (exitFailure)
 import Prelude hiding (abs, curry, recip, sqrt, sum, uncurry, (*), (+), (/))
@@ -52,11 +52,11 @@ main = do
   results <-
     traverse
       runCheck
-      [ ("C1 harpie fused dot [4].[4]", checkC1),
-        ("C2 harpie unfused contract . expand [4].[4]", checkC2),
+      [ ("C1 numhask-array fused dot [4].[4]", checkC1),
+        ("C2 numhask-array unfused contract . expand [4].[4]", checkC2),
         ("C3 circuits-mat Comp row.col [4].[4]", checkC3),
         ("C4 circuits-mat traceMat, common axis on the feedback channel", checkC4),
-        ("C5 Comp == harpie dot [2,3].[3,2]", checkC5),
+        ("C5 Comp == numhask-array dot [2,3].[3,2]", checkC5),
         ("C6 cholM recovery", checkC6),
         ("C7 inverseM recovery", checkC7),
         ("C8 invtriM recovery", checkC8),
@@ -92,14 +92,14 @@ main = do
         ("C38 Affine identity/composition roundtrip", checkC38),
         ("C39 Affine swap-axes roundtrip", checkC39),
         ("C40 Mat -> Prob carrier agreement on a stochastic matrix", checkC40),
-        ("C41 Dot-product construction agrees on harpie and Prob carriers", checkC41),
-        ("C42 Affine flatten compiles to harpie reshape", checkC42),
-        ("C43 Affine axis-swap compiles to harpie transpose", checkC43),
+        ("C41 Dot-product construction agrees on numhask-array and Prob carriers", checkC41),
+        ("C42 Affine flatten compiles to numhask-array reshape", checkC42),
+        ("C43 Affine axis-swap compiles to numhask-array transpose", checkC43),
         ("C44 Dot product via Par/trace with no row/column naming", checkC44),
         ("C45 Complex multiplication as Shared-medium fusion", checkC45),
         ("C46 Mat structure-constant contraction matches expected complex product", checkC46),
-        ("C47 Harpie prod structure-constant contraction matches expected", checkC47),
-        ("C48 Mat and harpie complex multiplication agree", checkC48),
+        ("C47 NumHask.Array prod structure-constant contraction matches expected", checkC47),
+        ("C48 Mat and numhask-array complex multiplication agree", checkC48),
         ("D1 LU with partial pivoting recovers A = P^T L U", checkD1),
         ("D2 LU as iterated rank-1 update agrees with reference luM", checkD2),
         ("D3 Householder reflection zeroes the subdiagonal of a column", checkD3),
@@ -128,11 +128,11 @@ va, vb :: F.Array '[4] Int
 va = F.array aval
 vb = F.array bval
 
--- | C1 ⟜ harpie's fused 'dot' (the ⅋ reading).
+-- | C1 ⟜ numhask-array's fused 'dot' (the ⅋ reading).
 checkC1 :: Bool
 checkC1 = F.fromScalar (F.dot (foldr (+) 0) (*) va vb) == expected
 
--- | C2 ⟜ harpie's unfused 'contract' after 'expand' (the ⊗ reading).
+-- | C2 ⟜ numhask-array's unfused 'contract' after 'expand' (the ⊗ reading).
 --
 -- Regression: if 'prod's per-side 'insertDimsL' placement drifts, C1 ≠ C2.
 checkC2 :: Bool
@@ -162,7 +162,7 @@ checkC4 =
           _ -> zero
    in runMat (traceMat m) (finF @1 0) (finF @1 0) == DS expected
 
--- | C5 ⟜ full matrix multiplication: 'Comp' agrees with harpie's 'dot'.
+-- | C5 ⟜ full matrix multiplication: 'Comp' agrees with numhask-array's 'dot'.
 checkC5 :: Bool
 checkC5 =
   let mA = matF @2 @3 (\(UnsafeFin i) (UnsafeFin j) -> i * 3 + j)
@@ -614,19 +614,19 @@ checkC41 =
    in runMat dotMat i j == runProbAt (matToProb dotMat) i j
         && runMat dotMat i j == expected
 
--- | C42 ⟜ An affine flatten reindexing compiles to the harpie 'reshape' a
+-- | C42 ⟜ An affine flatten reindexing compiles to the numhask-array 'reshape' a
 -- human would write.
 checkC42 :: Bool
 checkC42 =
   let arr23 = F.range @'[2, 3] :: F.Array '[2, 3] Int
-   in toHarpieBackpermute (flattenAffine @'[2, 3]) arr23 == F.reshape @'[6] arr23
+   in toNumHaskArrayBackpermute (flattenAffine @'[2, 3]) arr23 == F.reshape @'[6] arr23
 
--- | C43 ⟜ An affine axis-swap compiles to the harpie 'transpose' a human
+-- | C43 ⟜ An affine axis-swap compiles to the numhask-array 'transpose' a human
 -- would write.
 checkC43 :: Bool
 checkC43 =
   let arr23 = F.range @'[2, 3] :: F.Array '[2, 3] Int
-   in toHarpieBackpermute (swapAxesAffine @2 @3) arr23 == F.transpose arr23
+   in toNumHaskArrayBackpermute (swapAxesAffine @2 @3) arr23 == F.transpose arr23
 
 -- | C44 ⟜ Dot product written with only 'Par', swap, and 'traceMat': no
 -- row/column or dimension-index vocabulary.
@@ -674,7 +674,7 @@ checkC46 =
       im = complexSMul a b (finF @2 1)
    in re == -5 && im == 10
 
--- | C47 ⟜ Harpie's @prod@ against the structure-constant tensor produces the
+-- | C47 ⟜ NumHask.Array's @prod@ against the structure-constant tensor produces the
 -- same complex product.
 checkC47 :: Bool
 checkC47 =
@@ -685,7 +685,7 @@ checkC47 =
       r = F.prod (F.Dims @'[1, 2]) (F.Dims @'[0, 1]) (foldr (+) 0) (*) c outer
    in F.unsafeIndex r [0] == -5 && F.unsafeIndex r [1] == 10
 
--- | C48 ⟜ The @Mat@ and harpie structure-constant contractions agree.
+-- | C48 ⟜ The @Mat@ and numhask-array structure-constant contractions agree.
 checkC48 :: Bool
 checkC48 =
   let a :: F 2 -> Double
@@ -697,12 +697,12 @@ checkC48 =
       b (F (UnsafeFin 1)) = 4
       b _ = 0
       matResult = [complexSMul a b (finF @2 0), complexSMul a b (finF @2 1)]
-      harpieA = F.array @'[2] [1, 2] :: F.Array '[2] Double
-      harpieB = F.array @'[2] [3, 4] :: F.Array '[2] Double
+      numhaskArrayA = F.array @'[2] [1, 2] :: F.Array '[2] Double
+      numhaskArrayB = F.array @'[2] [3, 4] :: F.Array '[2] Double
       c = F.array @[2, 2, 2] [1, 0, 0, -1, 0, 1, 1, 0] :: F.Array '[2, 2, 2] Double
-      outer = F.expand (*) harpieA harpieB
-      harpieResult = F.prod (F.Dims @'[1, 2]) (F.Dims @'[0, 1]) (foldr (+) 0) (*) c outer
-   in matResult == [F.unsafeIndex harpieResult [0], F.unsafeIndex harpieResult [1]]
+      outer = F.expand (*) numhaskArrayA numhaskArrayB
+      numhaskArrayResult = F.prod (F.Dims @'[1, 2]) (F.Dims @'[0, 1]) (foldr (+) 0) (*) c outer
+   in matResult == [F.unsafeIndex numhaskArrayResult [0], F.unsafeIndex numhaskArrayResult [1]]
 
 -- | D1 ⟜ LU decomposition with partial pivoting recovers the original matrix.
 --
@@ -755,7 +755,7 @@ checkD3 =
 
 -- | D4 ⟜ QR decomposition recovers the original matrix with an orthogonal Q.
 --
--- Uses the value-sized 'Harpie.Array' API.  The oracle checks both @A = Q R@
+-- Uses the value-sized 'NumHask.Array' API.  The oracle checks both @A = Q R@
 -- and @Q^T Q = I@ with approximate equality.
 checkD4 :: Bool
 checkD4 =
