@@ -88,10 +88,10 @@ For current `circuits-mat` scale, `Finite` types are simpler. NumHask.Array pays
 
 ### The blocker
 
-`Circuit.Trace.Traced` is parametric in the feedback channel:
+`Circuit.Trace` (the `Trace` class and its instances) is parametric in the channel:
 
 ```haskell
-class Traced t arr where
+class Trace t arr where
   trace :: arr (t a b) (t a c) -> arr b c
 ```
 
@@ -159,7 +159,7 @@ The instance is valid because every object `F n` is `Finite` whenever `n` is a `
 Add an associated constraint to `Traced`:
 
 ```haskell
-class Traced t arr where
+class Trace t arr where
   type TracedObj t arr a :: Constraint
   type TracedObj t arr a = ()
   trace :: (TracedObj t arr a) => arr (t a b) (t a c) -> arr b c

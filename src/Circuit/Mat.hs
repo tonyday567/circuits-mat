@@ -174,7 +174,7 @@ where
 import Circuit.Category (Category (..))
 import Circuit.Mat.Field
 import Circuit.Tensor (SemiTensor (..), Symmetric (..), Tensor, Unit, Unital (..))
-import Circuit.Traced (Assoc (..), OuterSwap (..), Strength (..), Trace (..))
+import Circuit.Trace (Assoc (..), OuterSwap (..), Strength (..), Trace (..))
 import Data.Bool (bool)
 import Data.List (foldl')
 import Data.Void (Void, absurd)
